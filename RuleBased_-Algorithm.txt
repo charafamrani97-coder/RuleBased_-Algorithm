@@ -1,0 +1,68 @@
+Algorithm 2 Rule-Based Energy Management
+Require: Current measurements PPV (t), PW(t), Pload(t), states SOC(t), H2(t), EVSOC(t),
+price Cbuy(t), plug status δplug(t)
+Ensure: Power setpoints for all components
+1: for t = 1 to N − 1 do
+2: Prenew ← PPV (t) + PW(t)
+3: Pnet ← Prenew − Pload(t)
+4: Initialize all power setpoints to zero
+5: if Pnet ≥ 0 then
+6: Psurplus ← Pnet ▷ Surplus handling
+7: if δplug(t) and EVSOC(t) < EV max
+SOC then
+8: Pch
+EV ← min(Psurplus, Pch,max
+EV , (EV max
+SOC − EVSOC(t)) · EEV /Δt/ηch)
+9: Psurplus ← Psurplus − Pch
+EV
+10: end if
+11: if Psurplus > 0 and SOC(t) < SOCmax then
+12: Pch
+batt ← min(Psurplus, Pch,max
+batt , (SOCmax − SOC(t)) · Ebatt/Δt/ηch)
+13: Psurplus ← Psurplus − Pch
+batt
+14: end if
+15: if Psurplus > 0 and H2(t) < Hmax
+2 then
+16: Pel ← min(Psurplus, Pmax
+el , (Hmax
+2 − H2(t)) · EH2/Δt/ηel)
+17: Psurplus ← Psurplus − Pel
+18: end if
+19: Pexp
+grid ← min(Psurplus, Pmax
+grid )
+20: else
+21: Pdeficit ← −Pnet ▷ Deficit handling
+22: if SOC(t) > SOCmin then
+23: Pdis
+batt ← min(Pdeficit, Pdis,max
+batt , (SOC(t) − SOCmin) · Ebatt · ηdis/Δt)
+24: Pdeficit ← Pdeficit − Pdis
+batt
+25: end if
+26: if Pdeficit > 0 and H2(t) > Hmin
+2 then
+27: Pfc ← min(Pdeficit, Pmax
+fc , (H2(t) − Hmin
+2 ) · EH2 · ηfc/Δt)
+28: Pdeficit ← Pdeficit − Pfc
+29: end if
+30: if Pdeficit > 0 and δplug(t) and EVSOC(t) > EV min
+SOC and Cbuy(t) > 0.15 then
+31: Pdis
+EV ← min(Pdeficit, Pdis,max
+EV , (EVSOC(t) − EV min
+SOC) · EEV · ηdis/Δt)
+32: Pdeficit ← Pdeficit − Pdis
+EV
+33: end if
+34: Pimp
+grid ← min(Pdeficit, Pmax
+grid )
+35: end if
+36: Update states using Equations (5), (9) and (13)
+37: end for
+11
